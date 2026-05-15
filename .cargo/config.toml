@@ -1,0 +1,23 @@
+# ── Build aliases ──
+#   cargo run      → PC native build (needs +stable or +system toolchain)
+#   cargo esp      → ESP32-S3 cross-compile + flash + monitor
+#   cargo run --target xtensa-esp32s3-espidf  → ESP32 via explicit target
+
+[alias]
+esp = "run --target xtensa-esp32s3-espidf"
+
+[target.xtensa-esp32s3-espidf]
+linker = "ldproxy"
+runner = "espflash flash --monitor"
+rustflags = ["--cfg", "espidf_time64"]
+
+[target.'cfg(target_os = "espidf")']
+linker = "ldproxy"
+
+[unstable]
+build-std = ["std", "panic_abort"]
+
+[env]
+MCU = "esp32s3"
+ESP_IDF_VERSION = "v5.5.3"
+ESP_IDF_TOOLS_INSTALL_DIR = "workspace"

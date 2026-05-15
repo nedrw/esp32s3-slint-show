@@ -1,0 +1,11 @@
+# ── Dual toolchain strategy ──
+#   cargo +stable run                         → PC native build
+#   cargo +esp run --target xtensa-esp32s3-espidf  → ESP32 cross-compile
+#   cargo esp                                 → alias (uses default toolchain)
+#
+# The "esp" toolchain is required for ESP32 targets (provides build-std + Xtensa backend).
+# The "stable" toolchain is used for PC native builds.
+
+[toolchain]
+# Default to esp — change to "stable" if you primarily develop on PC
+channel = "esp"
