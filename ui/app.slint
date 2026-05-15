@@ -1,0 +1,734 @@
+// ═══════════════════════════════════════════════════════════
+// ESP32-S3 Slint Show — Learning Project
+// Slint 2.0: all widgets built from Rectangle + TouchArea + Text + TextInput
+// ═══════════════════════════════════════════════════════════
+
+export enum Screen {
+    Hello,
+    BasicWidgets,
+    Layouts,
+    Styling,
+    Callbacks,
+    CustomComponent,
+    Animations,
+    Models,
+    Hardware,
+}
+
+// ═══════════════════════════════════════════
+//  CUSTOM WIDGET LIBRARY (Slint 2.0 primitives)
+// ═══════════════════════════════════════════
+
+// ── Slider-style progress (visual, controlled externally) ──
+component MySlider {
+    in property <float> value: 0.5;
+
+    height: 24px;
+
+    track := Rectangle {
+        background: #333355;
+        height: 6px;
+        border-radius: 3px;
+        y: (parent.height - 6px) / 2;
+
+        fill := Rectangle {
+            background: #e94560;
+            height: 100%;
+            border-radius: 3px;
+            width: parent.width * clamp(root.value, 0.0, 1.0);
+            animate width { duration: 150ms; easing: ease-out; }
+        }
+    }
+}
+
+// ── CheckBox (toggle) ──
+component MyCheckBox {
+    in-out property <bool> checked: false;
+    in property <string> label: "";
+    callback toggled(bool);
+
+    HorizontalLayout {
+        spacing: 8px;
+
+        box := Rectangle {
+            width: 20px; height: 20px;
+            border-radius: 4px;
+            background: root.checked ? #e94560 : #2a2a4a;
+            border-width: 2px;
+            border-color: #555577;
+
+            if root.checked: Text {
+                text: "✓";
+                font-size: 14px;
+                font-weight: 700;
+                color: #ffffff;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        Text {
+            text: root.label;
+            color: #c0c0d0;
+            font-size: 14px;
+            vertical-alignment: center;
+        }
+
+        TouchArea {
+            clicked => {
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+            }
+        }
+    }
+}
+
+// ── Switch (toggle) ──
+component MySwitch {
+    in-out property <bool> on: true;
+    callback toggled(bool);
+
+    preferred-width: 44px;
+    preferred-height: 24px;
+
+    track := Rectangle {
+        width: 44px; height: 24px;
+        border-radius: 12px;
+        background: root.on ? #16c79a : #444466;
+        animate background { duration: 200ms; }
+
+        knob := Rectangle {
+            width: 20px; height: 20px;
+            border-radius: 10px;
+            background: #ffffff;
+            x: root.on ? 22px : 2px;
+            y: 2px;
+            animate x { duration: 200ms; easing: ease-in-out; }
+        }
+    }
+
+    TouchArea {
+        clicked => {
+            root.on = !root.on;
+            root.toggled(root.on);
+        }
+    }
+}
+
+// ── Progress bar ──
+component MyProgress {
+    in property <float> progress: 0.5;
+    in property <color> fill-color: #e94560;
+
+    preferred-height: 20px;
+
+    Rectangle {
+        background: #2a2a4a;
+        border-radius: 4px;
+        height: 100%;
+
+        fill := Rectangle {
+            background: root.fill-color;
+            border-radius: 4px;
+            height: 100%;
+            width: parent.width * clamp(root.progress, 0.0, 1.0);
+            animate width { duration: 200ms; easing: ease-out; }
+        }
+    }
+}
+
+// ── SpinBox (simplified: +/- buttons) ──
+component MySpinBox {
+    in-out property <int> value: 0;
+    in property <int> min: 0;
+    in property <int> max: 100;
+
+    HorizontalLayout {
+        spacing: 4px;
+
+        btn-dec := TouchArea {
+            clicked => { if root.value > root.min { root.value -= 1; } }
+            Rectangle {
+                background: #e94560;
+                border-radius: 4px;
+                width: 28px; height: 28px;
+                Text { text: "−"; color: #fff; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            }
+        }
+
+        Rectangle {
+            background: #2a2a4a;
+            border-radius: 4px;
+            min-width: 48px;
+            height: 28px;
+            Text {
+                text: root.value;
+                color: #e0e0e0;
+                font-size: 16px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        btn-inc := TouchArea {
+            clicked => { if root.value < root.max { root.value += 1; } }
+            Rectangle {
+                background: #16c79a;
+                border-radius: 4px;
+                width: 28px; height: 28px;
+                Text { text: "+"; color: #000; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            }
+        }
+    }
+}
+
+// ── Gauge (reusable fill bar) ──
+component Gauge {
+    in property <float> value: 0.5;
+    in property <color> fill-color: #16c79a;
+
+    height: 24px;
+
+    Rectangle {
+        background: #2a2a4a;
+        border-radius: 4px;
+        height: 100%;
+
+        Rectangle {
+            background: root.fill-color;
+            border-radius: 4px;
+            height: 100%;
+            width: parent.width * clamp(root.value, 0.0, 1.0);
+            animate width { duration: 300ms; easing: ease-out; }
+        }
+    }
+}
+
+// ── Card ──
+component Card {
+    in property <string> title;
+    in property <string> body;
+    in property <color> accent: #e94560;
+
+    Rectangle {
+        background: #16213e;
+        border-radius: 8px;
+        VerticalLayout {
+            padding: 12px;
+            spacing: 6px;
+            Rectangle {
+                background: root.accent;
+                height: 3px;
+            }
+            Text { text: root.title; font-size: 16px; font-weight: 700; color: #e0e0e0; }
+            Text { text: root.body; font-size: 13px; color: #9090a0; }
+        }
+    }
+}
+
+
+// ═══════════════════════════════════════════
+//  STAGE SCREENS
+// ═══════════════════════════════════════════
+
+// ── Stage 01: Hello World ──
+component HelloScreen {
+    VerticalLayout {
+        padding: 40px;
+        spacing: 16px;
+        Text {
+            text: "Hello, Slint!";
+            font-size: 36px;
+            font-weight: 800;
+            color: #e94560;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: "ESP32-S3 · ST7796 · FT6336";
+            font-size: 18px;
+            color: #c0c0d0;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: "All widgets built from primitives\nRectangle · TouchArea · Text · TextInput";
+            font-size: 14px;
+            color: #707088;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+// ── Stage 02: Basic Widgets ──
+component BasicWidgetsScreen {
+    in-out property <float> slider-val: 0.5;
+    in-out property <int> spin-val: 42;
+    in-out property <bool> checked: false;
+    in-out property <bool> switched: true;
+    in-out property <string> text-val: "Edit me…";
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 10px;
+
+        Text { text: "02 · Basic Widgets"; font-size: 20px; font-weight: 700; color: #e94560; }
+
+        // ── MySlider + MySpinBox ──
+        Text { text: "MySlider (visual, SpinBox control):"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 8px;
+            MySlider { value: root.slider-val; }
+            Text { text: round(root.slider-val * 100) / 100; vertical-alignment: center; color: #e0e0e0; font-size: 14px; min-width: 36px; }
+        }
+
+        // ── MySpinBox ──
+        Text { text: "MySpinBox (+/− buttons):"; font-size: 12px; color: #888; }
+        MySpinBox { value <=> root.spin-val; min: 0; max: 100; }
+
+        // ── MyCheckBox ──
+        Text { text: "MyCheckBox:"; font-size: 12px; color: #888; }
+        MyCheckBox {
+            checked <=> root.checked;
+            label: root.checked ? "Checked ✓" : "Check me";
+        }
+
+        // ── MySwitch ──
+        Text { text: "MySwitch:"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 10px;
+            MySwitch { on <=> root.switched; }
+            Text { text: root.switched ? "ON" : "OFF"; vertical-alignment: center; color: #e0e0e0; }
+        }
+
+        // ── MyProgress ──
+        Text { text: "MyProgress (driven by slider):"; font-size: 12px; color: #888; }
+        MyProgress { progress: root.slider-val; }
+
+        // ── TextInput (built-in) ──
+        Text { text: "TextInput (built-in):"; font-size: 12px; color: #888; }
+        TextInput { text <=> root.text-val; }
+    }
+}
+
+// ── Stage 03: Layouts ──
+component LayoutsScreen {
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+
+        Text { text: "03 · Layouts"; font-size: 20px; font-weight: 700; color: #e94560; }
+
+        Text { text: "HorizontalLayout:"; font-size: 11px; color: #888; }
+        Rectangle {
+            background: #16213e; border-radius: 4px;
+            HorizontalLayout {
+                padding: 6px; spacing: 6px;
+                Rectangle { background: #e94560; width: 40px; height: 24px; border-radius: 3px; }
+                Rectangle { background: #0f3460; width: 60px; height: 24px; border-radius: 3px; }
+                Rectangle { background: #533483; width: 80px; height: 24px; border-radius: 3px; }
+            }
+        }
+
+        Text { text: "VerticalLayout:"; font-size: 11px; color: #888; }
+        Rectangle {
+            background: #16213e; border-radius: 4px;
+            VerticalLayout {
+                padding: 6px; spacing: 4px;
+                Rectangle { background: #e94560; width: 120px; height: 14px; border-radius: 3px; }
+                Rectangle { background: #0f3460; width: 120px; height: 14px; border-radius: 3px; }
+                Rectangle { background: #533483; width: 120px; height: 14px; border-radius: 3px; }
+            }
+        }
+
+        Text { text: "GridLayout (2×3):"; font-size: 11px; color: #888; }
+        Rectangle {
+            background: #16213e; border-radius: 4px;
+            GridLayout {
+                padding: 6px; spacing: 4px;
+                Row {
+                    Rectangle { background: #e94560; border-radius: 3px; }
+                    Rectangle { background: #0f3460; border-radius: 3px; }
+                }
+                Row {
+                    Rectangle { background: #533483; border-radius: 3px; }
+                    Rectangle { background: #16c79a; border-radius: 3px; }
+                }
+                Row {
+                    Rectangle { background: #f5c518; border-radius: 3px; }
+                    Rectangle { background: #666688; border-radius: 3px; }
+                }
+            }
+        }
+    }
+}
+
+// ── Stage 04: Styling ──
+component StylingScreen {
+    VerticalLayout {
+        padding: 12px;
+        spacing: 10px;
+
+        Text { text: "04 · Styling"; font-size: 20px; font-weight: 700; color: #e94560; }
+
+        Text { text: "Colors:"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 5px;
+            Rectangle { background: #e94560; width: 34px; height: 34px; border-radius: 4px; }
+            Rectangle { background: #0f3460; width: 34px; height: 34px; border-radius: 4px; }
+            Rectangle { background: #533483; width: 34px; height: 34px; border-radius: 4px; }
+            Rectangle { background: #16c79a; width: 34px; height: 34px; border-radius: 4px; }
+            Rectangle { background: #f5c518; width: 34px; height: 34px; border-radius: 4px; }
+        }
+
+        Text { text: "Font Sizes:"; font-size: 12px; color: #888; }
+        VerticalLayout {
+            spacing: 2px;
+            Text { text: "12px · Slint 2.0 rendering"; font-size: 12px; color: #c0c0d0; }
+            Text { text: "16px · Slint 2.0 rendering"; font-size: 16px; color: #c0c0d0; }
+            Text { text: "20px · Slint 2.0 rendering"; font-size: 20px; color: #c0c0d0; }
+        }
+
+        Text { text: "Font Weights:"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 12px;
+            Text { text: "Light"; font-weight: 300; font-size: 15px; color: #c0c0d0; }
+            Text { text: "Bold"; font-weight: 700; font-size: 15px; color: #c0c0d0; }
+            Text { text: "Black"; font-weight: 900; font-size: 15px; color: #c0c0d0; }
+        }
+
+        Text { text: "Border Radius:"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 6px;
+            Rectangle { background: #e94560; width: 30px; height: 30px; border-radius: 0px; }
+            Rectangle { background: #e94560; width: 30px; height: 30px; border-radius: 4px; }
+            Rectangle { background: #e94560; width: 30px; height: 30px; border-radius: 8px; }
+            Rectangle { background: #e94560; width: 30px; height: 30px; border-radius: 15px; }
+        }
+
+        Text { text: "Opacity:"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 4px;
+            Rectangle { background: #e94560; width: 34px; height: 34px; opacity: 1.0; }
+            Rectangle { background: #e94560; width: 34px; height: 34px; opacity: 0.7; }
+            Rectangle { background: #e94560; width: 34px; height: 34px; opacity: 0.4; }
+            Rectangle { background: #e94560; width: 34px; height: 34px; opacity: 0.1; }
+        }
+    }
+}
+
+// ── Stage 05: Callbacks & State ──
+component CallbacksScreen {
+    in-out property <int> counter: 0;
+    in-out property <float> slider: 0.5;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 12px;
+
+        Text { text: "05 · Callbacks & State"; font-size: 20px; font-weight: 700; color: #e94560; }
+
+        // Two-way binding with MySlider ↔ MyProgress
+        Text { text: "Two-way bind (<=>): slider ↔ progress"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 10px;
+            MySlider { value: root.slider; }
+            MyProgress { progress: root.slider; }
+            Text { text: round(root.slider * 100); vertical-alignment: center; color: #e0e0e0; font-size: 14px; }
+        }
+
+        // Callback counter
+        Text { text: "Callbacks (TouchArea.clicked):"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 10px;
+            // +1
+            TouchArea {
+                clicked => { root.counter += 1; }
+                Rectangle {
+                    background: #16c79a; border-radius: 6px;
+                    Text { text: "+1"; color: #000; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; min-width: 44px; min-height: 30px; }
+                }
+            }
+            // Count display
+            Text { text: "Count: " + root.counter; font-size: 18px; font-weight: 700; color: #f5c518; vertical-alignment: center; }
+            // -1
+            TouchArea {
+                clicked => { root.counter -= 1; }
+                Rectangle {
+                    background: #e94560; border-radius: 6px;
+                    Text { text: "−1"; color: #fff; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; min-width: 44px; min-height: 30px; }
+                }
+            }
+            // Reset
+            TouchArea {
+                clicked => { root.counter = 0; }
+                Rectangle {
+                    background: #444466; border-radius: 6px;
+                    Text { text: "0"; color: #fff; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; min-width: 44px; min-height: 30px; }
+                }
+            }
+        }
+    }
+}
+
+// ── Stage 06: Custom Components ──
+component CustomComponentScreen {
+    VerticalLayout {
+        padding: 12px;
+        spacing: 10px;
+
+        Text { text: "06 · Custom Components"; font-size: 20px; font-weight: 700; color: #e94560; }
+
+        Text { text: "Card (with in properties):"; font-size: 12px; color: #888; }
+        Card {
+            title: "ESP32-S3";
+            body: "Dual-core Xtensa LX7 @ 240MHz\n512KB SRAM + 8MB PSRAM\nWiFi + BLE 5.0";
+            accent: #e94560;
+        }
+        Card {
+            title: "Slint 2.0";
+            body: "Declarative UI toolkit\nCompiled to native code\nHardware-accelerated";
+            accent: #16c79a;
+        }
+
+        Text { text: "Gauge (in properties):"; font-size: 12px; color: #888; }
+        Gauge { value: 0.25; fill-color: #e94560; }
+        Gauge { value: 0.60; fill-color: #f5c518; }
+        Gauge { value: 0.90; fill-color: #16c79a; }
+
+        Text { text: "MySwitch reused:"; font-size: 12px; color: #888; }
+        HorizontalLayout { spacing: 16px;
+            MySwitch { on: true; }
+            MySwitch { on: false; }
+        }
+    }
+}
+
+// ── Stage 07: Animations ──
+component AnimationsScreen {
+    in-out property <float> pos: 0.0;
+    in-out property <float> scale: 0.0;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 14px;
+
+        Text { text: "07 · Animations"; font-size: 20px; font-weight: 700; color: #e94560; }
+
+        // Animate width
+        Text { text: "animate width:"; font-size: 11px; color: #888; }
+        Rectangle {
+            background: #e94560;
+            height: 24px;
+            width: 30px + root.pos * 170px;
+            border-radius: 4px;
+            animate width { duration: 600ms; easing: ease-in-out; }
+        }
+
+        // Animate position
+        Text { text: "animate x (position):"; font-size: 11px; color: #888; }
+        Rectangle {
+            height: 24px;
+            Rectangle {
+                background: #16c79a;
+                width: 24px; height: 24px;
+                border-radius: 12px;
+                x: root.pos * 200px;
+                animate x { duration: 800ms; easing: ease-out; }
+            }
+        }
+
+        // Animate opacity + size
+        Text { text: "animate opacity + size:"; font-size: 11px; color: #888; }
+        Rectangle {
+            background: #f5c518;
+            width: 24px + root.scale * 70px;
+            height: 24px + root.scale * 20px;
+            border-radius: 4px;
+            opacity: 0.2 + root.scale * 0.8;
+            animate width { duration: 500ms; easing: ease-in-out; }
+            animate height { duration: 500ms; easing: ease-in-out; }
+            animate opacity { duration: 500ms; }
+        }
+
+        // Toggle
+        TouchArea {
+            clicked => {
+                root.pos = root.pos > 0.5 ? 0.0 : 1.0;
+                root.scale = root.scale > 0.5 ? 0.0 : 1.0;
+            }
+            Rectangle {
+                background: #e94560; border-radius: 6px;
+                Text { text: "Toggle All"; color: #fff; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; min-width: 80px; min-height: 30px; }
+            }
+        }
+    }
+}
+
+// ── Stage 08: Models & For Loop ──
+component ModelsScreen {
+    in property <[string]> items: ["Alice", "Bob", "Charlie", "Diana", "Eve", "Frank", "Grace"];
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+
+        Text { text: "08 · Models & For Loop"; font-size: 20px; font-weight: 700; color: #e94560; }
+
+        Text { text: "for item in model: (reactive list)"; font-size: 12px; color: #888; }
+
+        VerticalLayout {
+            spacing: 3px;
+            for item in root.items: Rectangle {
+                background: #16213e;
+                border-radius: 4px;
+                height: 26px;
+                HorizontalLayout {
+                    padding: 4px;
+                    spacing: 8px;
+                    Rectangle {
+                        background: #e94560;
+                        width: 18px; height: 18px;
+                        border-radius: 9px;
+                    }
+                    Text {
+                        text: item;
+                        color: #c0c0d0;
+                        font-size: 14px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ── Stage 09: Hardware Integration ──
+component HardwareScreen {
+    in-out property <float> temperature: 25.0;
+    in-out property <float> humidity: 60.0;
+    in-out property <bool> led-on: false;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 12px;
+
+        Text { text: "09 · Hardware Integration"; font-size: 20px; font-weight: 700; color: #e94560; }
+
+        Text { text: "Temperature (I2C sensor → gauge):"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 10px;
+            Gauge { value: (root.temperature - 10.0) / 40.0; fill-color: #e94560; }
+            Text { text: round(root.temperature) + "°C"; vertical-alignment: center; color: #e0e0e0; font-size: 16px; }
+        }
+
+        Text { text: "Humidity:"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 10px;
+            Gauge { value: root.humidity / 100.0; fill-color: #0f3460; }
+            Text { text: round(root.humidity) + "%"; vertical-alignment: center; color: #e0e0e0; font-size: 16px; }
+        }
+
+        Text { text: "GPIO LED:"; font-size: 12px; color: #888; }
+        HorizontalLayout {
+            spacing: 10px;
+            MySwitch { on <=> root.led-on; }
+            Rectangle {
+                background: root.led-on ? #16c79a : #444466;
+                border-radius: 8px;
+                width: 14px; height: 14px;
+                animate background { duration: 200ms; }
+            }
+            Text { text: root.led-on ? "ON" : "OFF"; vertical-alignment: center; color: #e0e0e0; font-size: 15px; }
+        }
+
+        Text {
+            text: "ESP32 sensors update these values in real-time";
+            font-size: 11px;
+            color: #666;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+
+// ═══════════════════════════════════════════
+//  SIDEBAR + APP WINDOW
+// ═══════════════════════════════════════════
+
+component TabButton {
+    in property <string> label;
+    in property <bool> active;
+    callback clicked;
+
+    TouchArea {
+        clicked => { root.clicked(); }
+        Rectangle {
+            background: root.active ? #e94560 : #16213e;
+            border-radius: 4px;
+            Text {
+                text: root.label;
+                font-size: 11px;
+                color: root.active ? #ffffff : #a0a0b0;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                min-height: 28px;
+            }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "ESP32-S3 Slint Show · All Stages";
+    preferred-width: 480px;
+    preferred-height: 320px;
+
+    in-out property <Screen> current-screen: Screen.Hello;
+
+    Rectangle {
+        background: #1a1a2e;
+
+        HorizontalLayout {
+            Rectangle {
+                background: #0f0f23;
+                width: 110px;
+
+                VerticalLayout {
+                    padding: 5px;
+                    spacing: 2px;
+
+                    Text {
+                        text: "Slint Show";
+                        font-size: 14px;
+                        font-weight: 700;
+                        color: #e94560;
+                        horizontal-alignment: center;
+                    }
+
+                    TabButton { label: "01 Hello";     active: root.current-screen == Screen.Hello;     clicked => { root.current-screen = Screen.Hello; } }
+                    TabButton { label: "02 Widgets";   active: root.current-screen == Screen.BasicWidgets; clicked => { root.current-screen = Screen.BasicWidgets; } }
+                    TabButton { label: "03 Layouts";   active: root.current-screen == Screen.Layouts;   clicked => { root.current-screen = Screen.Layouts; } }
+                    TabButton { label: "04 Styling";   active: root.current-screen == Screen.Styling;   clicked => { root.current-screen = Screen.Styling; } }
+                    TabButton { label: "05 Callbacks"; active: root.current-screen == Screen.Callbacks; clicked => { root.current-screen = Screen.Callbacks; } }
+                    TabButton { label: "06 Component"; active: root.current-screen == Screen.CustomComponent; clicked => { root.current-screen = Screen.CustomComponent; } }
+                    TabButton { label: "07 Animation"; active: root.current-screen == Screen.Animations; clicked => { root.current-screen = Screen.Animations; } }
+                    TabButton { label: "08 Models";    active: root.current-screen == Screen.Models;    clicked => { root.current-screen = Screen.Models; } }
+                    TabButton { label: "09 Hardware";  active: root.current-screen == Screen.Hardware;  clicked => { root.current-screen = Screen.Hardware; } }
+                }
+            }
+
+            Rectangle {
+                background: #1a1a2e;
+
+                HelloScreen { visible: root.current-screen == Screen.Hello; }
+                BasicWidgetsScreen { visible: root.current-screen == Screen.BasicWidgets; }
+                LayoutsScreen { visible: root.current-screen == Screen.Layouts; }
+                StylingScreen { visible: root.current-screen == Screen.Styling; }
+                CallbacksScreen { visible: root.current-screen == Screen.Callbacks; }
+                CustomComponentScreen { visible: root.current-screen == Screen.CustomComponent; }
+                AnimationsScreen { visible: root.current-screen == Screen.Animations; }
+                ModelsScreen { visible: root.current-screen == Screen.Models; }
+                HardwareScreen { visible: root.current-screen == Screen.Hardware; }
+            }
+        }
+    }
+}
