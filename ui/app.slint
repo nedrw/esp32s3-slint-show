@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════
 
 export enum Screen {
+    Home,
     Hello,
     BasicWidgets,
     Layouts,
@@ -36,7 +37,10 @@ component MySlider {
             height: 100%;
             border-radius: 3px;
             width: parent.width * clamp(root.value, 0.0, 1.0);
-            animate width { duration: 150ms; easing: ease-out; }
+            animate width {
+                duration: 250ms;
+                easing: ease-out;
+            }
         }
     }
 }
@@ -51,7 +55,8 @@ component MyCheckBox {
         spacing: 8px;
 
         box := Rectangle {
-            width: 20px; height: 20px;
+            width: 20px;
+            height: 20px;
             border-radius: 4px;
             background: root.checked ? #e94560 : #2a2a4a;
             border-width: 2px;
@@ -92,18 +97,23 @@ component MySwitch {
     preferred-height: 24px;
 
     track := Rectangle {
-        width: 44px; height: 24px;
+        width: 44px;
+        height: 24px;
         border-radius: 12px;
         background: root.on ? #16c79a : #444466;
         animate background { duration: 200ms; }
 
         knob := Rectangle {
-            width: 20px; height: 20px;
+            width: 20px;
+            height: 20px;
             border-radius: 10px;
             background: #ffffff;
             x: root.on ? 22px : 2px;
             y: 2px;
-            animate x { duration: 200ms; easing: ease-in-out; }
+            animate x {
+                duration: 200ms;
+                easing: ease-in-out;
+            }
         }
     }
 
@@ -132,7 +142,10 @@ component MyProgress {
             border-radius: 4px;
             height: 100%;
             width: parent.width * clamp(root.progress, 0.0, 1.0);
-            animate width { duration: 200ms; easing: ease-out; }
+            animate width {
+                duration: 200ms;
+                easing: ease-out;
+            }
         }
     }
 }
@@ -147,12 +160,23 @@ component MySpinBox {
         spacing: 4px;
 
         btn-dec := TouchArea {
-            clicked => { if root.value > root.min { root.value -= 1; } }
+            clicked => {
+                if root.value > root.min {
+                    root.value -= 1;
+                }
+            }
             Rectangle {
                 background: #e94560;
                 border-radius: 4px;
-                width: 28px; height: 28px;
-                Text { text: "−"; color: #fff; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                width: 28px;
+                height: 28px;
+                Text {
+                    text: "−";
+                    color: #fff;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
             }
         }
 
@@ -172,12 +196,23 @@ component MySpinBox {
         }
 
         btn-inc := TouchArea {
-            clicked => { if root.value < root.max { root.value += 1; } }
+            clicked => {
+                if root.value < root.max {
+                    root.value += 1;
+                }
+            }
             Rectangle {
                 background: #16c79a;
                 border-radius: 4px;
-                width: 28px; height: 28px;
-                Text { text: "+"; color: #000; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                width: 28px;
+                height: 28px;
+                Text {
+                    text: "+";
+                    color: #000;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
             }
         }
     }
@@ -200,7 +235,10 @@ component Gauge {
             border-radius: 4px;
             height: 100%;
             width: parent.width * clamp(root.value, 0.0, 1.0);
-            animate width { duration: 300ms; easing: ease-out; }
+            animate width {
+                duration: 300ms;
+                easing: ease-out;
+            }
         }
     }
 }
@@ -221,8 +259,19 @@ component Card {
                 background: root.accent;
                 height: 3px;
             }
-            Text { text: root.title; font-size: 16px; font-weight: 700; color: #e0e0e0; }
-            Text { text: root.body; font-size: 13px; color: #9090a0; }
+
+            Text {
+                text: root.title;
+                font-size: 16px;
+                font-weight: 700;
+                color: #e0e0e0;
+            }
+
+            Text {
+                text: root.body;
+                font-size: 13px;
+                color: #9090a0;
+            }
         }
     }
 }
@@ -244,12 +293,14 @@ component HelloScreen {
             color: #e94560;
             horizontal-alignment: center;
         }
+
         Text {
             text: "ESP32-S3 · ST7796 · FT6336";
             font-size: 18px;
             color: #c0c0d0;
             horizontal-alignment: center;
         }
+
         Text {
             text: "All widgets built from primitives\nRectangle · TouchArea · Text · TextInput";
             font-size: 14px;
@@ -271,42 +322,101 @@ component BasicWidgetsScreen {
         padding: 12px;
         spacing: 10px;
 
-        Text { text: "02 · Basic Widgets"; font-size: 20px; font-weight: 700; color: #e94560; }
+        Text {
+            text: "02 · Basic Widgets";
+            font-size: 20px;
+            font-weight: 700;
+            color: #e94560;
+        }
 
         // ── MySlider + MySpinBox ──
-        Text { text: "MySlider (visual, SpinBox control):"; font-size: 12px; color: #888; }
+        Text {
+            text: "MySlider (visual, SpinBox control):";
+            font-size: 12px;
+            color: #888;
+        }
+
         HorizontalLayout {
             spacing: 8px;
-            MySlider { value: root.slider-val; }
-            Text { text: round(root.slider-val * 100) / 100; vertical-alignment: center; color: #e0e0e0; font-size: 14px; min-width: 36px; }
+            MySlider {
+                value: root.slider-val;
+            }
+
+            Text {
+                text: round(root.slider-val * 100) / 100;
+                vertical-alignment: center;
+                color: #e0e0e0;
+                font-size: 14px;
+                min-width: 36px;
+            }
         }
 
         // ── MySpinBox ──
-        Text { text: "MySpinBox (+/− buttons):"; font-size: 12px; color: #888; }
-        MySpinBox { value <=> root.spin-val; min: 0; max: 100; }
+        Text {
+            text: "MySpinBox (+/− buttons):";
+            font-size: 12px;
+            color: #888;
+        }
+
+        MySpinBox {
+            value <=> root.spin-val;
+            min: 0;
+            max: 100;
+        }
 
         // ── MyCheckBox ──
-        Text { text: "MyCheckBox:"; font-size: 12px; color: #888; }
+        Text {
+            text: "MyCheckBox:";
+            font-size: 12px;
+            color: #888;
+        }
+
         MyCheckBox {
             checked <=> root.checked;
             label: root.checked ? "Checked ✓" : "Check me";
         }
 
         // ── MySwitch ──
-        Text { text: "MySwitch:"; font-size: 12px; color: #888; }
+        Text {
+            text: "MySwitch:";
+            font-size: 12px;
+            color: #888;
+        }
+
         HorizontalLayout {
             spacing: 10px;
-            MySwitch { on <=> root.switched; }
-            Text { text: root.switched ? "ON" : "OFF"; vertical-alignment: center; color: #e0e0e0; }
+            MySwitch {
+                on <=> root.switched;
+            }
+
+            Text {
+                text: root.switched ? "ON" : "OFF";
+                vertical-alignment: center;
+                color: #e0e0e0;
+            }
         }
 
         // ── MyProgress ──
-        Text { text: "MyProgress (driven by slider):"; font-size: 12px; color: #888; }
-        MyProgress { progress: root.slider-val; }
+        Text {
+            text: "MyProgress (driven by slider):";
+            font-size: 12px;
+            color: #888;
+        }
+
+        MyProgress {
+            progress: root.slider-val;
+        }
 
         // ── TextInput (built-in) ──
-        Text { text: "TextInput (built-in):"; font-size: 12px; color: #888; }
-        TextInput { text <=> root.text-val; }
+        Text {
+            text: "TextInput (built-in):";
+            font-size: 12px;
+            color: #888;
+        }
+
+        TextInput {
+            text <=> root.text-val;
+        }
     }
 }
 
@@ -316,46 +426,129 @@ component LayoutsScreen {
         padding: 10px;
         spacing: 8px;
 
-        Text { text: "03 · Layouts"; font-size: 20px; font-weight: 700; color: #e94560; }
+        Text {
+            text: "03 · Layouts";
+            font-size: 20px;
+            font-weight: 700;
+            color: #e94560;
+        }
 
-        Text { text: "HorizontalLayout:"; font-size: 11px; color: #888; }
+        Text {
+            text: "HorizontalLayout:";
+            font-size: 11px;
+            color: #888;
+        }
+
         Rectangle {
-            background: #16213e; border-radius: 4px;
+            background: #16213e;
+            border-radius: 4px;
             HorizontalLayout {
-                padding: 6px; spacing: 6px;
-                Rectangle { background: #e94560; width: 40px; height: 24px; border-radius: 3px; }
-                Rectangle { background: #0f3460; width: 60px; height: 24px; border-radius: 3px; }
-                Rectangle { background: #533483; width: 80px; height: 24px; border-radius: 3px; }
+                padding: 6px;
+                spacing: 6px;
+                Rectangle {
+                    background: #e94560;
+                    width: 40px;
+                    height: 24px;
+                    border-radius: 3px;
+                }
+
+                Rectangle {
+                    background: #0f3460;
+                    width: 60px;
+                    height: 24px;
+                    border-radius: 3px;
+                }
+
+                Rectangle {
+                    background: #533483;
+                    width: 80px;
+                    height: 24px;
+                    border-radius: 3px;
+                }
             }
         }
 
-        Text { text: "VerticalLayout:"; font-size: 11px; color: #888; }
+        Text {
+            text: "VerticalLayout:";
+            font-size: 11px;
+            color: #888;
+        }
+
         Rectangle {
-            background: #16213e; border-radius: 4px;
+            background: #16213e;
+            border-radius: 4px;
             VerticalLayout {
-                padding: 6px; spacing: 4px;
-                Rectangle { background: #e94560; width: 120px; height: 14px; border-radius: 3px; }
-                Rectangle { background: #0f3460; width: 120px; height: 14px; border-radius: 3px; }
-                Rectangle { background: #533483; width: 120px; height: 14px; border-radius: 3px; }
+                padding: 6px;
+                spacing: 4px;
+                Rectangle {
+                    background: #e94560;
+                    width: 120px;
+                    height: 14px;
+                    border-radius: 3px;
+                }
+
+                Rectangle {
+                    background: #0f3460;
+                    width: 120px;
+                    height: 14px;
+                    border-radius: 3px;
+                }
+
+                Rectangle {
+                    background: #533483;
+                    width: 120px;
+                    height: 14px;
+                    border-radius: 3px;
+                }
             }
         }
 
-        Text { text: "GridLayout (2×3):"; font-size: 11px; color: #888; }
+        Text {
+            text: "GridLayout (2×3):";
+            font-size: 11px;
+            color: #888;
+        }
+
         Rectangle {
-            background: #16213e; border-radius: 4px;
+            background: #16213e;
+            border-radius: 4px;
             GridLayout {
-                padding: 6px; spacing: 4px;
+                padding: 6px;
+                spacing: 4px;
                 Row {
-                    Rectangle { background: #e94560; border-radius: 3px; }
-                    Rectangle { background: #0f3460; border-radius: 3px; }
+                    Rectangle {
+                        background: #e94560;
+                        border-radius: 3px;
+                    }
+
+                    Rectangle {
+                        background: #0f3460;
+                        border-radius: 3px;
+                    }
                 }
+
                 Row {
-                    Rectangle { background: #533483; border-radius: 3px; }
-                    Rectangle { background: #16c79a; border-radius: 3px; }
+                    Rectangle {
+                        background: #533483;
+                        border-radius: 3px;
+                    }
+
+                    Rectangle {
+                        background: #16c79a;
+                        border-radius: 3px;
+                    }
                 }
+
                 Row {
-                    Rectangle { background: #f5c518; border-radius: 3px; }
-                    Rectangle { background: #666688; border-radius: 3px; }
+                    Rectangle {
+                        background: #f5c518;
+                        border-radius: 3px;
+                    }
+
+                    Rectangle {
+                        background: #666688;
+                        border-radius: 3px;
+                    }
                 }
             }
         }
@@ -368,50 +561,186 @@ component StylingScreen {
         padding: 12px;
         spacing: 10px;
 
-        Text { text: "04 · Styling"; font-size: 20px; font-weight: 700; color: #e94560; }
+        Text {
+            text: "04 · Styling";
+            font-size: 20px;
+            font-weight: 700;
+            color: #e94560;
+        }
 
-        Text { text: "Colors:"; font-size: 12px; color: #888; }
+        Text {
+            text: "Colors:";
+            font-size: 12px;
+            color: #888;
+        }
+
         HorizontalLayout {
             spacing: 5px;
-            Rectangle { background: #e94560; width: 34px; height: 34px; border-radius: 4px; }
-            Rectangle { background: #0f3460; width: 34px; height: 34px; border-radius: 4px; }
-            Rectangle { background: #533483; width: 34px; height: 34px; border-radius: 4px; }
-            Rectangle { background: #16c79a; width: 34px; height: 34px; border-radius: 4px; }
-            Rectangle { background: #f5c518; width: 34px; height: 34px; border-radius: 4px; }
+            Rectangle {
+                background: #e94560;
+                width: 34px;
+                height: 34px;
+                border-radius: 4px;
+            }
+
+            Rectangle {
+                background: #0f3460;
+                width: 34px;
+                height: 34px;
+                border-radius: 4px;
+            }
+
+            Rectangle {
+                background: #533483;
+                width: 34px;
+                height: 34px;
+                border-radius: 4px;
+            }
+
+            Rectangle {
+                background: #16c79a;
+                width: 34px;
+                height: 34px;
+                border-radius: 4px;
+            }
+
+            Rectangle {
+                background: #f5c518;
+                width: 34px;
+                height: 34px;
+                border-radius: 4px;
+            }
         }
 
-        Text { text: "Font Sizes:"; font-size: 12px; color: #888; }
+        Text {
+            text: "Font Sizes:";
+            font-size: 12px;
+            color: #888;
+        }
+
         VerticalLayout {
             spacing: 2px;
-            Text { text: "12px · Slint 2.0 rendering"; font-size: 12px; color: #c0c0d0; }
-            Text { text: "16px · Slint 2.0 rendering"; font-size: 16px; color: #c0c0d0; }
-            Text { text: "20px · Slint 2.0 rendering"; font-size: 20px; color: #c0c0d0; }
+            Text {
+                text: "12px · Slint 2.0 rendering";
+                font-size: 12px;
+                color: #c0c0d0;
+            }
+
+            Text {
+                text: "16px · Slint 2.0 rendering";
+                font-size: 16px;
+                color: #c0c0d0;
+            }
+
+            Text {
+                text: "20px · Slint 2.0 rendering";
+                font-size: 20px;
+                color: #c0c0d0;
+            }
         }
 
-        Text { text: "Font Weights:"; font-size: 12px; color: #888; }
+        Text {
+            text: "Font Weights:";
+            font-size: 12px;
+            color: #888;
+        }
+
         HorizontalLayout {
             spacing: 12px;
-            Text { text: "Light"; font-weight: 300; font-size: 15px; color: #c0c0d0; }
-            Text { text: "Bold"; font-weight: 700; font-size: 15px; color: #c0c0d0; }
-            Text { text: "Black"; font-weight: 900; font-size: 15px; color: #c0c0d0; }
+            Text {
+                text: "Light";
+                font-weight: 300;
+                font-size: 15px;
+                color: #c0c0d0;
+            }
+
+            Text {
+                text: "Bold";
+                font-weight: 700;
+                font-size: 15px;
+                color: #c0c0d0;
+            }
+
+            Text {
+                text: "Black";
+                font-weight: 900;
+                font-size: 15px;
+                color: #c0c0d0;
+            }
         }
 
-        Text { text: "Border Radius:"; font-size: 12px; color: #888; }
+        Text {
+            text: "Border Radius:";
+            font-size: 12px;
+            color: #888;
+        }
+
         HorizontalLayout {
             spacing: 6px;
-            Rectangle { background: #e94560; width: 30px; height: 30px; border-radius: 0px; }
-            Rectangle { background: #e94560; width: 30px; height: 30px; border-radius: 4px; }
-            Rectangle { background: #e94560; width: 30px; height: 30px; border-radius: 8px; }
-            Rectangle { background: #e94560; width: 30px; height: 30px; border-radius: 15px; }
+            Rectangle {
+                background: #e94560;
+                width: 30px;
+                height: 30px;
+                border-radius: 0px;
+            }
+
+            Rectangle {
+                background: #e94560;
+                width: 30px;
+                height: 30px;
+                border-radius: 4px;
+            }
+
+            Rectangle {
+                background: #e94560;
+                width: 30px;
+                height: 30px;
+                border-radius: 8px;
+            }
+
+            Rectangle {
+                background: #e94560;
+                width: 30px;
+                height: 30px;
+                border-radius: 15px;
+            }
         }
 
-        Text { text: "Opacity:"; font-size: 12px; color: #888; }
+        Text {
+            text: "Opacity:";
+            font-size: 12px;
+            color: #888;
+        }
+
         HorizontalLayout {
             spacing: 4px;
-            Rectangle { background: #e94560; width: 34px; height: 34px; opacity: 1.0; }
-            Rectangle { background: #e94560; width: 34px; height: 34px; opacity: 0.7; }
-            Rectangle { background: #e94560; width: 34px; height: 34px; opacity: 0.4; }
-            Rectangle { background: #e94560; width: 34px; height: 34px; opacity: 0.1; }
+            Rectangle {
+                background: #e94560;
+                width: 34px;
+                height: 34px;
+                opacity: 1.0;
+            }
+
+            Rectangle {
+                background: #e94560;
+                width: 34px;
+                height: 34px;
+                opacity: 0.7;
+            }
+
+            Rectangle {
+                background: #e94560;
+                width: 34px;
+                height: 34px;
+                opacity: 0.4;
+            }
+
+            Rectangle {
+                background: #e94560;
+                width: 34px;
+                height: 34px;
+                opacity: 0.1;
+            }
         }
     }
 }
@@ -425,45 +754,110 @@ component CallbacksScreen {
         padding: 12px;
         spacing: 12px;
 
-        Text { text: "05 · Callbacks & State"; font-size: 20px; font-weight: 700; color: #e94560; }
+        Text {
+            text: "05 · Callbacks & State";
+            font-size: 20px;
+            font-weight: 700;
+            color: #e94560;
+        }
 
         // Two-way binding with MySlider ↔ MyProgress
-        Text { text: "Two-way bind (<=>): slider ↔ progress"; font-size: 12px; color: #888; }
+        Text {
+            text: "Two-way bind (<=>): slider ↔ progress";
+            font-size: 12px;
+            color: #888;
+        }
+
         HorizontalLayout {
             spacing: 10px;
-            MySlider { value: root.slider; }
-            MyProgress { progress: root.slider; }
-            Text { text: round(root.slider * 100); vertical-alignment: center; color: #e0e0e0; font-size: 14px; }
+            MySlider {
+                value: root.slider;
+            }
+
+            MyProgress {
+                progress: root.slider;
+            }
+
+            Text {
+                text: round(root.slider * 100);
+                vertical-alignment: center;
+                color: #e0e0e0;
+                font-size: 14px;
+            }
         }
 
         // Callback counter
-        Text { text: "Callbacks (TouchArea.clicked):"; font-size: 12px; color: #888; }
+        Text {
+            text: "Callbacks (TouchArea.clicked):";
+            font-size: 12px;
+            color: #888;
+        }
+
         HorizontalLayout {
             spacing: 10px;
             // +1
             TouchArea {
-                clicked => { root.counter += 1; }
+                clicked => {
+                    root.counter += 1;
+                }
                 Rectangle {
-                    background: #16c79a; border-radius: 6px;
-                    Text { text: "+1"; color: #000; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; min-width: 44px; min-height: 30px; }
+                    background: #16c79a;
+                    border-radius: 6px;
+                    Text {
+                        text: "+1";
+                        color: #000;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        min-width: 44px;
+                        min-height: 30px;
+                    }
                 }
             }
             // Count display
-            Text { text: "Count: " + root.counter; font-size: 18px; font-weight: 700; color: #f5c518; vertical-alignment: center; }
+            Text {
+                text: "Count: " + root.counter;
+                font-size: 18px;
+                font-weight: 700;
+                color: #f5c518;
+                vertical-alignment: center;
+            }
             // -1
             TouchArea {
-                clicked => { root.counter -= 1; }
+                clicked => {
+                    root.counter -= 1;
+                }
                 Rectangle {
-                    background: #e94560; border-radius: 6px;
-                    Text { text: "−1"; color: #fff; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; min-width: 44px; min-height: 30px; }
+                    background: #e94560;
+                    border-radius: 6px;
+                    Text {
+                        text: "−1";
+                        color: #fff;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        min-width: 44px;
+                        min-height: 30px;
+                    }
                 }
             }
             // Reset
             TouchArea {
-                clicked => { root.counter = 0; }
+                clicked => {
+                    root.counter = 0;
+                }
                 Rectangle {
-                    background: #444466; border-radius: 6px;
-                    Text { text: "0"; color: #fff; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; min-width: 44px; min-height: 30px; }
+                    background: #444466;
+                    border-radius: 6px;
+                    Text {
+                        text: "0";
+                        color: #fff;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        min-width: 44px;
+                        min-height: 30px;
+                    }
                 }
             }
         }
@@ -476,29 +870,67 @@ component CustomComponentScreen {
         padding: 12px;
         spacing: 10px;
 
-        Text { text: "06 · Custom Components"; font-size: 20px; font-weight: 700; color: #e94560; }
+        Text {
+            text: "06 · Custom Components";
+            font-size: 20px;
+            font-weight: 700;
+            color: #e94560;
+        }
 
-        Text { text: "Card (with in properties):"; font-size: 12px; color: #888; }
+        Text {
+            text: "Card (with in properties):";
+            font-size: 12px;
+            color: #888;
+        }
+
         Card {
             title: "ESP32-S3";
             body: "Dual-core Xtensa LX7 @ 240MHz\n512KB SRAM + 8MB PSRAM\nWiFi + BLE 5.0";
             accent: #e94560;
         }
+
         Card {
             title: "Slint 2.0";
             body: "Declarative UI toolkit\nCompiled to native code\nHardware-accelerated";
             accent: #16c79a;
         }
 
-        Text { text: "Gauge (in properties):"; font-size: 12px; color: #888; }
-        Gauge { value: 0.25; fill-color: #e94560; }
-        Gauge { value: 0.60; fill-color: #f5c518; }
-        Gauge { value: 0.90; fill-color: #16c79a; }
+        Text {
+            text: "Gauge (in properties):";
+            font-size: 12px;
+            color: #888;
+        }
 
-        Text { text: "MySwitch reused:"; font-size: 12px; color: #888; }
-        HorizontalLayout { spacing: 16px;
-            MySwitch { on: true; }
-            MySwitch { on: false; }
+        Gauge {
+            value: 0.25;
+            fill-color: #e94560;
+        }
+
+        Gauge {
+            value: 0.60;
+            fill-color: #f5c518;
+        }
+
+        Gauge {
+            value: 0.90;
+            fill-color: #16c79a;
+        }
+
+        Text {
+            text: "MySwitch reused:";
+            font-size: 12px;
+            color: #888;
+        }
+
+        HorizontalLayout {
+            spacing: 16px;
+            MySwitch {
+                on: true;
+            }
+
+            MySwitch {
+                on: false;
+            }
         }
     }
 }
@@ -512,41 +944,74 @@ component AnimationsScreen {
         padding: 12px;
         spacing: 14px;
 
-        Text { text: "07 · Animations"; font-size: 20px; font-weight: 700; color: #e94560; }
+        Text {
+            text: "07 · Animations";
+            font-size: 20px;
+            font-weight: 700;
+            color: #e94560;
+        }
 
         // Animate width
-        Text { text: "animate width:"; font-size: 11px; color: #888; }
+        Text {
+            text: "animate width:";
+            font-size: 11px;
+            color: #888;
+        }
+
         Rectangle {
             background: #e94560;
             height: 24px;
             width: 30px + root.pos * 170px;
             border-radius: 4px;
-            animate width { duration: 600ms; easing: ease-in-out; }
+            animate width {
+                duration: 600ms;
+                easing: ease-in-out;
+            }
         }
 
         // Animate position
-        Text { text: "animate x (position):"; font-size: 11px; color: #888; }
+        Text {
+            text: "animate x (position):";
+            font-size: 11px;
+            color: #888;
+        }
+
         Rectangle {
             height: 24px;
             Rectangle {
                 background: #16c79a;
-                width: 24px; height: 24px;
+                width: 24px;
+                height: 24px;
                 border-radius: 12px;
                 x: root.pos * 200px;
-                animate x { duration: 800ms; easing: ease-out; }
+                animate x {
+                    duration: 800ms;
+                    easing: ease-out;
+                }
             }
         }
 
         // Animate opacity + size
-        Text { text: "animate opacity + size:"; font-size: 11px; color: #888; }
+        Text {
+            text: "animate opacity + size:";
+            font-size: 11px;
+            color: #888;
+        }
+
         Rectangle {
             background: #f5c518;
             width: 24px + root.scale * 70px;
             height: 24px + root.scale * 20px;
             border-radius: 4px;
             opacity: 0.2 + root.scale * 0.8;
-            animate width { duration: 500ms; easing: ease-in-out; }
-            animate height { duration: 500ms; easing: ease-in-out; }
+            animate width {
+                duration: 500ms;
+                easing: ease-in-out;
+            }
+            animate height {
+                duration: 500ms;
+                easing: ease-in-out;
+            }
             animate opacity { duration: 500ms; }
         }
 
@@ -557,8 +1022,17 @@ component AnimationsScreen {
                 root.scale = root.scale > 0.5 ? 0.0 : 1.0;
             }
             Rectangle {
-                background: #e94560; border-radius: 6px;
-                Text { text: "Toggle All"; color: #fff; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; min-width: 80px; min-height: 30px; }
+                background: #e94560;
+                border-radius: 6px;
+                Text {
+                    text: "Toggle All";
+                    color: #fff;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    min-width: 80px;
+                    min-height: 30px;
+                }
             }
         }
     }
@@ -572,9 +1046,18 @@ component ModelsScreen {
         padding: 12px;
         spacing: 8px;
 
-        Text { text: "08 · Models & For Loop"; font-size: 20px; font-weight: 700; color: #e94560; }
+        Text {
+            text: "08 · Models & For Loop";
+            font-size: 20px;
+            font-weight: 700;
+            color: #e94560;
+        }
 
-        Text { text: "for item in model: (reactive list)"; font-size: 12px; color: #888; }
+        Text {
+            text: "for item in model: (reactive list)";
+            font-size: 12px;
+            color: #888;
+        }
 
         VerticalLayout {
             spacing: 3px;
@@ -587,9 +1070,11 @@ component ModelsScreen {
                     spacing: 8px;
                     Rectangle {
                         background: #e94560;
-                        width: 18px; height: 18px;
+                        width: 18px;
+                        height: 18px;
                         border-radius: 9px;
                     }
+
                     Text {
                         text: item;
                         color: #c0c0d0;
@@ -612,33 +1097,81 @@ component HardwareScreen {
         padding: 12px;
         spacing: 12px;
 
-        Text { text: "09 · Hardware Integration"; font-size: 20px; font-weight: 700; color: #e94560; }
-
-        Text { text: "Temperature (I2C sensor → gauge):"; font-size: 12px; color: #888; }
-        HorizontalLayout {
-            spacing: 10px;
-            Gauge { value: (root.temperature - 10.0) / 40.0; fill-color: #e94560; }
-            Text { text: round(root.temperature) + "°C"; vertical-alignment: center; color: #e0e0e0; font-size: 16px; }
+        Text {
+            text: "09 · Hardware Integration";
+            font-size: 20px;
+            font-weight: 700;
+            color: #e94560;
         }
 
-        Text { text: "Humidity:"; font-size: 12px; color: #888; }
-        HorizontalLayout {
-            spacing: 10px;
-            Gauge { value: root.humidity / 100.0; fill-color: #0f3460; }
-            Text { text: round(root.humidity) + "%"; vertical-alignment: center; color: #e0e0e0; font-size: 16px; }
+        Text {
+            text: "Temperature (I2C sensor → gauge):";
+            font-size: 12px;
+            color: #888;
         }
 
-        Text { text: "GPIO LED:"; font-size: 12px; color: #888; }
         HorizontalLayout {
             spacing: 10px;
-            MySwitch { on <=> root.led-on; }
+            Gauge {
+                value: (root.temperature - 10.0) / 40.0;
+                fill-color: #e94560;
+            }
+
+            Text {
+                text: round(root.temperature) + "°C";
+                vertical-alignment: center;
+                color: #e0e0e0;
+                font-size: 16px;
+            }
+        }
+
+        Text {
+            text: "Humidity:";
+            font-size: 12px;
+            color: #888;
+        }
+
+        HorizontalLayout {
+            spacing: 10px;
+            Gauge {
+                value: root.humidity / 100.0;
+                fill-color: #0f3460;
+            }
+
+            Text {
+                text: round(root.humidity) + "%";
+                vertical-alignment: center;
+                color: #e0e0e0;
+                font-size: 16px;
+            }
+        }
+
+        Text {
+            text: "GPIO LED:";
+            font-size: 12px;
+            color: #888;
+        }
+
+        HorizontalLayout {
+            spacing: 10px;
+            MySwitch {
+                on <=> root.led-on;
+            }
+
             Rectangle {
                 background: root.led-on ? #16c79a : #444466;
                 border-radius: 8px;
-                width: 14px; height: 14px;
+                width: 14px;
+                height: 14px;
                 animate background { duration: 200ms; }
             }
-            Text { text: root.led-on ? "ON" : "OFF"; vertical-alignment: center; color: #e0e0e0; font-size: 15px; }
+
+            Text {
+                text: root.led-on ? "ON" : "OFF";
+                vertical-alignment: center;
+                color: #e0e0e0;
+                font-size: 15px;
+            }
         }
 
         Text {
@@ -652,26 +1185,125 @@ component HardwareScreen {
 
 
 // ═══════════════════════════════════════════
-//  SIDEBAR + APP WINDOW
+//  HOME SCREEN + APP WINDOW
 // ═══════════════════════════════════════════
 
-component TabButton {
+component HomeCard {
     in property <string> label;
-    in property <bool> active;
+    in property <color> accent;
     callback clicked;
 
     TouchArea {
-        clicked => { root.clicked(); }
+        clicked => {
+            root.clicked();
+        }
         Rectangle {
-            background: root.active ? #e94560 : #16213e;
-            border-radius: 4px;
-            Text {
-                text: root.label;
-                font-size: 11px;
-                color: root.active ? #ffffff : #a0a0b0;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-                min-height: 28px;
+            background: #16213e;
+            border-radius: 6px;
+            min-height: 36px;
+            HorizontalLayout {
+                padding: 6px;
+                spacing: 8px;
+                Rectangle {
+                    background: root.accent;
+                    width: 3px;
+                    border-radius: 2px;
+                }
+
+                Text {
+                    text: root.label;
+                    font-size: 13px;
+                    color: #e0e0e0;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}
+
+component HomeScreen {
+    callback screen-selected(Screen);
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 5px;
+
+        Text {
+            text: "Select a demo:";
+            font-size: 12px;
+            color: #707088;
+            horizontal-alignment: center;
+        }
+
+        HomeCard {
+            label: "01 · Hello, Slint!";
+            accent: #e94560;
+            clicked => {
+                root.screen-selected(Screen.Hello);
+            }
+        }
+
+        HomeCard {
+            label: "02 · Basic Widgets";
+            accent: #f5c518;
+            clicked => {
+                root.screen-selected(Screen.BasicWidgets);
+            }
+        }
+
+        HomeCard {
+            label: "03 · Layouts";
+            accent: #0f3460;
+            clicked => {
+                root.screen-selected(Screen.Layouts);
+            }
+        }
+
+        HomeCard {
+            label: "04 · Styling";
+            accent: #533483;
+            clicked => {
+                root.screen-selected(Screen.Styling);
+            }
+        }
+
+        HomeCard {
+            label: "05 · Callbacks & State";
+            accent: #16c79a;
+            clicked => {
+                root.screen-selected(Screen.Callbacks);
+            }
+        }
+
+        HomeCard {
+            label: "06 · Custom Components";
+            accent: #e94560;
+            clicked => {
+                root.screen-selected(Screen.CustomComponent);
+            }
+        }
+
+        HomeCard {
+            label: "07 · Animations";
+            accent: #f5c518;
+            clicked => {
+                root.screen-selected(Screen.Animations);
+            }
+        }
+
+        HomeCard {
+            label: "08 · Models & For Loop";
+            accent: #0f3460;
+            clicked => {
+                root.screen-selected(Screen.Models);
+            }
+        }
+
+        HomeCard {
+            label: "09 · Hardware Integration";
+            accent: #16c79a;
+            clicked => {
+                root.screen-selected(Screen.Hardware);
             }
         }
     }
@@ -679,55 +1311,107 @@ component TabButton {
 
 export component AppWindow inherits Window {
     title: "ESP32-S3 Slint Show · All Stages";
-    preferred-width: 480px;
-    preferred-height: 320px;
+    preferred-width: 400px;
+    preferred-height: 560px;
+    min-width: 320px;
+    min-height: 480px;
 
-    in-out property <Screen> current-screen: Screen.Hello;
+    in-out property <Screen> current-screen: Screen.Home;
+    in property <string> screen-title: root.current-screen == Screen.Hello ? "01 · Hello, Slint!" : root.current-screen == Screen.BasicWidgets ? "02 · Basic Widgets" : root.current-screen == Screen.Layouts ? "03 · Layouts" : root.current-screen == Screen.Styling ? "04 · Styling" : root.current-screen == Screen.Callbacks ? "05 · Callbacks & State" : root.current-screen == Screen.CustomComponent ? "06 · Custom Components" : root.current-screen == Screen.Animations ? "07 · Animations" : root.current-screen == Screen.Models ? "08 · Models & For Loop" : root.current-screen == Screen.Hardware ? "09 · Hardware Integration" : "";
 
     Rectangle {
         background: #1a1a2e;
 
-        HorizontalLayout {
+        VerticalLayout {
+            // Header bar
             Rectangle {
                 background: #0f0f23;
-                width: 110px;
+                min-height: 36px;
+                HorizontalLayout {
+                    padding: 4px;
+                    spacing: 8px;
 
-                VerticalLayout {
-                    padding: 5px;
-                    spacing: 2px;
-
-                    Text {
-                        text: "Slint Show";
-                        font-size: 14px;
-                        font-weight: 700;
-                        color: #e94560;
-                        horizontal-alignment: center;
+                    // Back button — only on detail screens
+                    back-wrapper := Rectangle {
+                        visible: root.current-screen != Screen.Home;
+                        background: transparent;
+                        TouchArea {
+                            clicked => {
+                                root.current-screen = Screen.Home;
+                            }
+                            Rectangle {
+                                background: #e94560;
+                                border-radius: 4px;
+                                width: 52px;
+                                height: 26px;
+                                Text {
+                                    text: "← Back";
+                                    font-size: 11px;
+                                    color: #ffffff;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
                     }
 
-                    TabButton { label: "01 Hello";     active: root.current-screen == Screen.Hello;     clicked => { root.current-screen = Screen.Hello; } }
-                    TabButton { label: "02 Widgets";   active: root.current-screen == Screen.BasicWidgets; clicked => { root.current-screen = Screen.BasicWidgets; } }
-                    TabButton { label: "03 Layouts";   active: root.current-screen == Screen.Layouts;   clicked => { root.current-screen = Screen.Layouts; } }
-                    TabButton { label: "04 Styling";   active: root.current-screen == Screen.Styling;   clicked => { root.current-screen = Screen.Styling; } }
-                    TabButton { label: "05 Callbacks"; active: root.current-screen == Screen.Callbacks; clicked => { root.current-screen = Screen.Callbacks; } }
-                    TabButton { label: "06 Component"; active: root.current-screen == Screen.CustomComponent; clicked => { root.current-screen = Screen.CustomComponent; } }
-                    TabButton { label: "07 Animation"; active: root.current-screen == Screen.Animations; clicked => { root.current-screen = Screen.Animations; } }
-                    TabButton { label: "08 Models";    active: root.current-screen == Screen.Models;    clicked => { root.current-screen = Screen.Models; } }
-                    TabButton { label: "09 Hardware";  active: root.current-screen == Screen.Hardware;  clicked => { root.current-screen = Screen.Hardware; } }
+                    Text {
+                        text: root.current-screen == Screen.Home ? "Slint Show" : root.screen-title;
+                        font-size: root.current-screen == Screen.Home ? 16px : 14px;
+                        font-weight: 700;
+                        color: #e94560;
+                        vertical-alignment: center;
+                    }
                 }
             }
 
+            // Content area
             Rectangle {
                 background: #1a1a2e;
+                clip: true;
 
-                HelloScreen { visible: root.current-screen == Screen.Hello; }
-                BasicWidgetsScreen { visible: root.current-screen == Screen.BasicWidgets; }
-                LayoutsScreen { visible: root.current-screen == Screen.Layouts; }
-                StylingScreen { visible: root.current-screen == Screen.Styling; }
-                CallbacksScreen { visible: root.current-screen == Screen.Callbacks; }
-                CustomComponentScreen { visible: root.current-screen == Screen.CustomComponent; }
-                AnimationsScreen { visible: root.current-screen == Screen.Animations; }
-                ModelsScreen { visible: root.current-screen == Screen.Models; }
-                HardwareScreen { visible: root.current-screen == Screen.Hardware; }
+                HomeScreen {
+                    visible: root.current-screen == Screen.Home;
+                    screen-selected(screen) => {
+                        root.current-screen = screen;
+                    }
+                }
+
+                HelloScreen {
+                    visible: root.current-screen == Screen.Hello;
+                }
+
+                BasicWidgetsScreen {
+                    visible: root.current-screen == Screen.BasicWidgets;
+                }
+
+                LayoutsScreen {
+                    visible: root.current-screen == Screen.Layouts;
+                }
+
+                StylingScreen {
+                    visible: root.current-screen == Screen.Styling;
+                }
+
+                CallbacksScreen {
+                    visible: root.current-screen == Screen.Callbacks;
+                }
+
+                CustomComponentScreen {
+                    visible: root.current-screen == Screen.CustomComponent;
+                }
+
+                AnimationsScreen {
+                    visible: root.current-screen == Screen.Animations;
+                }
+
+                ModelsScreen {
+                    visible: root.current-screen == Screen.Models;
+                }
+
+                HardwareScreen {
+                    visible: root.current-screen == Screen.Hardware;
+                }
             }
         }
     }
