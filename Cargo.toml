@@ -2,9 +2,8 @@
 name = "esp32s3-slint-show"
 version = "0.1.0"
 authors = ["drmin <bjjfcbj@gmail.com>"]
-edition = "2021"
+edition = "2024"
 resolver = "2"
-rust-version = "1.82"
 
 [[bin]]
 name = "esp32s3-slint-show"
@@ -17,18 +16,27 @@ opt-level = "s"
 debug = true
 opt-level = "z"
 
-# ── Shared dependencies (both targets) ──
+# ── Shared ──
 [dependencies]
 log = "0.4"
+
+# ── PC target ──
+[target.'cfg(not(target_os = "espidf"))'.dependencies]
 slint = { version = "1.16", features = ["compat-1-2"] }
 
-# ── ESP32-S3 dependencies ──
+# ── ESP32-S3 target ──
 [target.'cfg(target_os = "espidf")'.dependencies]
+slint = { version = "1.16", default-features = false, features = [
+    "compat-1-2",
+    "renderer-software",
+    "unsafe-single-threaded",
+    "libm",
+] }
 esp-idf-svc = { version = "0.52.1", features = ["critical-section", "embassy-time-driver", "embassy-sync"] }
-esp-idf-hal = "0.45"
+esp-idf-hal = "0.46"
 embassy-time = { version = "0.5", features = ["generic-queue-8"] }
 
-# ── Build dependencies ──
+# ── Build ──
 [build-dependencies]
 embuild = { version = "0.33", features = ["espidf"] }
 slint-build = "1.16"

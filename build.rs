@@ -5,6 +5,8 @@ fn main() {
         embuild::espidf::sysenv::output();
     }
 
-    // Compile .slint UI files — shared across both targets
-    slint_build::compile("ui/app.slint").unwrap();
+    // Compile .slint UI with embedded fonts for software renderer
+    let config = slint_build::CompilerConfiguration::new()
+        .embed_resources(slint_build::EmbedResourcesKind::EmbedForSoftwareRenderer);
+    slint_build::compile_with_config("ui/app.slint", config).unwrap();
 }
