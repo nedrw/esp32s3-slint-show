@@ -140,7 +140,11 @@ impl<'d> Display<'d> {
         self.send(PASET, &[(y >> 8) as u8, y as u8, (y2 >> 8) as u8, y2 as u8]);
     }
 
+    /// Full-screen flush (fallback when dirty region is large or unknown).
+    /// Swaps the entire framebuffer LE→BE for SPI, then restores for Slint's reuse.
     pub fn flush(&mut self, framebuffer: &mut [u8]) {
+        // When most of the screen is dirty, a full flush is simpler and avoids
+        // the per-row SPI overhead of flush_region.
         self.set_window(0, 0, WIDTH as u16, HEIGHT as u16);
         self.dc.set_low().ok();
         self.spi.write(&[RAMWR]).ok();
@@ -153,6 +157,44 @@ impl<'d> Display<'d> {
         self.spi.write(framebuffer).ok();
         for chunk in framebuffer.chunks_exact_mut(2) {
             chunk.swap(0, 1);
+        }
+    }
+
+    /// Partial flush: only write the dirty [x..x+w, y..y+h] region over SPI.
+    ///
+    /// The ST7796 GRAM auto-increments within the set window, so we can send
+    /// all rows of the region in one continuous write. But since framebuffer
+    /// rows are not contiguous in memory (row-major layout), we swap and send
+    /// one row at a time to avoid a temporary allocation.
+    ///
+    /// Bytes in the dirty region are swapped LE→BE for SPI, then restored.
+    pub fn flush_region(&mut self, framebuffer: &mut [u8], x: u16, y: u16, w: u16, h: u16) {
+        if w == 0 || h == 0 {
+            return;
+        }
+        let fb_w = WIDTH as u16;
+
+        self.set_window(x, y, w, h);
+        self.dc.set_low().ok();
+        self.spi.write(&[RAMWR]).ok();
+        self.dc.set_high().ok();
+
+        // Send each row: swap → SPI write → swap back
+        let row_bytes = w as usize * 2;
+        for row in y..y + h {
+            let start = (row as usize * fb_w as usize + x as usize) * 2;
+            let end = start + row_bytes;
+            let line = &mut framebuffer[start..end];
+
+            // LE → BE
+            for chunk in line.chunks_exact_mut(2) {
+                chunk.swap(0, 1);
+            }
+            self.spi.write(line).ok();
+            // Restore LE for Slint's ReusedBuffer
+            for chunk in line.chunks_exact_mut(2) {
+                chunk.swap(0, 1);
+            }
         }
     }
 }
