@@ -1,7 +1,16 @@
+// ── ESP32 target: no_std + alloc, PC target: standard std ──
+#![cfg_attr(target_os = "espidf", no_std)]
+
+#[cfg(target_os = "espidf")]
+extern crate alloc;
+
 // ── Shared app logic (UI creation, callbacks) ──
 mod app;
 
-// ── Conditional backend modules ──
+// ── Conditional modules ──
+#[cfg(target_os = "espidf")]
+mod hardware;
+
 #[cfg(not(target_os = "espidf"))]
 mod pc_backend;
 
